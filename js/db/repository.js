@@ -45,6 +45,10 @@ export async function getPromptById(id) {
   return apiFetch(`prompts.php?id=${id}`)
 }
 
+export async function getAllPrompts(filters = {}) {
+  return getPrompts(filters)
+}
+
 export async function getPrompts(filters = {}) {
   const params = new URLSearchParams()
   if (filters.categoryId) params.append('categoryId', filters.categoryId)
