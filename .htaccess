@@ -1,0 +1,17 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  
+  # 실제 존재하는 파일이나 디렉토리가 아닐 경우 (잘못된 경로)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  
+  # 무조건 메인(루트) 화면으로 강제 리다이렉트 (주소창도 변경됨)
+  RewriteRule ^(.*)$ /image_prompt/ [R=301,L]
+</IfModule>
+
+# mod_rewrite 모듈이 지원되지 않는 서버 환경을 위한 예비 설정
+ErrorDocument 400 http://suji.dothome.co.kr/image_prompt/
+ErrorDocument 401 http://suji.dothome.co.kr/image_prompt/
+ErrorDocument 403 http://suji.dothome.co.kr/image_prompt/
+ErrorDocument 404 http://suji.dothome.co.kr/image_prompt/
+ErrorDocument 500 http://suji.dothome.co.kr/image_prompt/

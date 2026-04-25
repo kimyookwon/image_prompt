@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Vault</title>
+
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- ===== 헤더 ===== -->
+  <header class="app-header">
+    <div class="logo">
+      <span class="logo-text">Prompt Vault</span>
+    </div>
+
+    <div class="search-bar search-input-wrapper">
+      <span class="search-icon">⌕</span>
+      <input
+        type="search"
+        id="search-input"
+        class="input"
+        placeholder="프롬프트, 키워드, 태그 검색..."
+        autocomplete="off"
+      >
+      <button class="btn-ghost search-clear" id="search-clear" title="지우기">✕</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-primary btn-sm" id="btn-upload">+ 업로드</button>
+      <button class="btn btn-ghost btn-sm" id="btn-auth-toggle">로그인</button>
+      <button class="btn-icon" id="btn-settings" title="설정">⚙</button>
+      <button class="btn-icon" id="btn-theme-toggle" title="테마 전환">🌙</button>
+    </div>
+  </header>
+
+  <!-- ===== 바디 ===== -->
+  <div class="app-body">
+
+    <!-- 사이드바 -->
+    <aside class="app-sidebar" id="app-sidebar">
+
+      <!-- 카테고리 섹션 -->
+      <div class="sidebar-section">
+        <p class="sidebar-section-title">카테고리</p>
+        <ul id="category-list">
+          <li class="category-item active" data-category-id="">
+            <span>전체</span>
+            <span class="category-item-count" id="count-all">0</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 태그 클라우드 -->
+      <div class="sidebar-section">
+        <p class="sidebar-section-title">태그</p>
+        <div class="tag-cloud" id="tag-cloud">
+          <span class="tag-cloud-item" style="font-size:0.8rem; color:var(--text-tertiary);">태그 없음</span>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="app-main">
+
+      <!-- 대시보드 뷰 -->
+      <div class="view active" id="view-dashboard">
+        <div id="subcategory-container" class="subcategory-nav" style="display:none; padding:12px; margin-bottom:12px; background:var(--bg-secondary); border-radius:8px; display:flex; gap:8px; flex-wrap:wrap;">
+          <!-- JS 렌더링 -->
+        </div>
+        <div class="dashboard-toolbar">
+          <span class="dashboard-result-info" id="result-info">전체 0개</span>
+          <select class="select" id="sort-select" style="width:auto;">
+            <option value="createdAt-desc">최신순</option>
+            <option value="createdAt-asc">오래된순</option>
+            <option value="title-asc">이름순</option>
+          </select>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid">
+          <!-- 빈 상태 -->
+          <div class="empty-state" style="grid-column: 1 / -1;" id="empty-state">
+            <span class="empty-state-icon">🖼</span>
+            <p class="empty-state-title">아직 이미지가 없습니다</p>
+            <p class="empty-state-desc">상단의 "+ 업로드" 버튼을 눌러 첫 번째 프롬프트를 추가하세요.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 설정 뷰 -->
+      <div class="view" id="view-settings">
+        <div class="settings-view">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:24px;">
+            <button class="btn btn-ghost" id="btn-back-dashboard">← 돌아가기</button>
+            <h1 style="font-size:var(--font-2xl); font-weight:var(--font-bold);">설정</h1>
+          </div>
+
+          <!-- 카테고리 관리 -->
+          <section class="settings-section">
+            <h2 class="settings-section-title">카테고리 관리</h2>
+            <ul id="settings-category-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></ul>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="new-category-input" class="input" placeholder="새 카테고리명" style="max-width:240px;">
+              <button class="btn btn-secondary" id="btn-add-category">추가</button>
+            </div>
+          </section>
+
+          <!-- 테마 -->
+          <section class="settings-section">
+            <h2 class="settings-section-title">테마</h2>
+            <button class="btn btn-secondary" id="btn-settings-theme">테마 전환</button>
+          </section>
+
+          <!-- Export -->
+          <section class="settings-section">
+            <h2 class="settings-section-title">내보내기 (Export)</h2>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+              <input type="checkbox" id="export-include-images" style="accent-color:var(--accent-primary);">
+              <label for="export-include-images" style="font-size:var(--font-sm);">썸네일 이미지 포함 (파일 크기 증가)</label>
+            </div>
+            <div id="export-progress" class="progress-bar" style="display:none;margin-bottom:12px;">
+              <div id="export-progress-fill" class="progress-fill" style="width:0%;"></div>
+            </div>
+            <button class="btn btn-secondary" id="btn-export">아카이브 내보내기</button>
+          </section>
+
+          <!-- Import -->
+          <section class="settings-section">
+            <h2 class="settings-section-title">가져오기 (Import)</h2>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-sm);">
+                <input type="radio" name="import-strategy" value="skip" checked
+                       style="accent-color:var(--accent-primary);">
+                스킵 (동일 ID는 기존 데이터 유지)
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-sm);">
+                <input type="radio" name="import-strategy" value="overwrite"
+                       style="accent-color:var(--accent-primary);">
+                덮어쓰기 (동일 ID는 가져온 파일로 교체)
+              </label>
+            </div>
+            <div id="import-progress" class="progress-bar" style="display:none;margin-bottom:12px;">
+              <div id="import-progress-fill" class="progress-fill" style="width:0%;"></div>
+            </div>
+            <input type="file" id="import-file-input" accept=".json" style="display:none;">
+            <button class="btn btn-secondary" id="btn-import">JSON 파일 선택하여 가져오기</button>
+          </section>
+        </div>
+      </div>
+
+    </main>
+  </div><!-- /.app-body -->
+</div><!-- /.app-wrapper -->
+
+<!-- ===== 로그인 모달 ===== -->
+<div class="modal-overlay" id="modal-auth">
+  <div class="modal-box" style="max-width:360px;">
+    <div class="modal-header">
+      <h2 class="modal-title">업로드 인증</h2>
+      <button class="btn-icon" id="modal-auth-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="auth-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="auth-id">아이디</label>
+          <input type="text" id="auth-id" class="input" placeholder="아이디 입력"
+                 autocomplete="username" spellcheck="false">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="auth-pw">비밀번호</label>
+          <input type="password" id="auth-pw" class="input" placeholder="비밀번호 입력"
+                 autocomplete="current-password">
+        </div>
+        <p id="auth-error" style="color:var(--accent-error);font-size:var(--font-sm);min-height:1.2em;margin-bottom:8px;"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%;">로그인</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 업로드 모달 ===== -->
+<div class="modal-overlay" id="modal-upload">
+  <div class="modal-box" style="max-width:680px;">
+    <div class="modal-header">
+      <h2 class="modal-title">프롬프트 업로드</h2>
+      <button class="btn-icon" id="modal-upload-close">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- 이미지 업로드 -->
+      <div class="form-group">
+        <label class="form-label">이미지 <span class="required">*</span></label>
+        <div class="dropzone" id="dropzone">
+          <span class="dropzone-icon">📂</span>
+          <p class="dropzone-text">이미지를 드래그하거나 클릭하여 선택</p>
+          <p class="dropzone-hint">JPG, PNG, WebP, GIF — 최대 50MB</p>
+        </div>
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
+      </div>
+
+      <!-- 제목 -->
+      <div class="form-group">
+        <label class="form-label">제목</label>
+        <input type="text" id="title-input" class="input" placeholder="기본값: 파일명">
+      </div>
+
+      <!-- 카테고리 -->
+      <div class="form-group" style="display:flex; gap:12px;">
+        <div style="flex:1;">
+          <label class="form-label">1차 카테고리 <span class="required">*</span></label>
+          <select id="category-select" class="select">
+            <option value="">카테고리 선택 (필수)</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <label class="form-label">2차 카테고리</label>
+          <select id="subcategory-select" class="select" disabled>
+            <option value="">2차 카테고리 선택 (선택)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 일반 텍스트 입력 -->
+      <div class="form-group">
+        <label class="form-label">일반 프롬프트</label>
+        <textarea id="text-input" class="textarea"
+                  placeholder='프롬프트 텍스트를 입력하세요.'
+                  style="min-height:80px;"></textarea>
+      </div>
+
+      <!-- JSON 입력 -->
+      <div class="form-group">
+        <label class="form-label">JSON 프롬프트 영역</label>
+        <textarea id="json-input" class="textarea"
+                  placeholder='반드시 JSON 규칙에 맞게 입력하세요. (예: {"prompt": "...", "seed": 123})'
+                  style="min-height:80px;"></textarea>
+        <div id="json-preview" style="margin-top:6px;padding:8px;background:var(--bg-secondary);border-radius:6px;min-height:0;"></div>
+      </div>
+
+      <!-- 태그 -->
+      <div class="form-group">
+        <label class="form-label">태그</label>
+        <div style="position:relative;">
+          <input type="text" id="tag-input" class="input" placeholder="태그 입력 후 Enter">
+        </div>
+        <div id="tag-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+      </div>
+
+      <!-- 핵심 키워드 -->
+      <div class="form-group">
+        <label class="form-label">핵심 키워드</label>
+        <p style="font-size:var(--font-xs);color:var(--text-tertiary);margin-bottom:8px;">
+          JSON 입력 시 자동으로 토큰 목록이 생성됩니다. 재사용할 키워드를 체크하세요.
+        </p>
+        <div id="keyword-list" style="display:flex;flex-direction:column;gap:2px;max-height:180px;overflow-y:auto;padding:4px 0;">
+          <p style="color:var(--text-tertiary);font-size:var(--font-xs);">JSON을 입력하면 키워드 목록이 생성됩니다.</p>
+        </div>
+        <input type="text" id="manual-keywords" class="input" style="margin-top:8px;"
+               placeholder="또는 직접 입력 (쉼표로 구분)">
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="modal-upload-cancel">취소</button>
+      <button class="btn btn-primary" id="modal-upload-submit" disabled>업로드</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 상세 모달 (Phase 2에서 완성) ===== -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal-box" style="max-width:800px;">
+    <div class="modal-header">
+      <h2 class="modal-title" id="detail-title">상세 보기</h2>
+      <button class="btn-icon" id="modal-detail-close">✕</button>
+    </div>
+    <div class="modal-body" id="detail-body">
+      <!-- Phase 2에서 채워짐 -->
+    </div>
+  </div>
+</div>
+
+<!-- ===== 확인 모달 ===== -->
+<div class="modal-overlay" id="modal-confirm" style="z-index: 10000;">
+  <div class="modal-box" style="max-width:320px; text-align:center;">
+    <div class="modal-body">
+      <h3 id="confirm-title" style="margin-bottom: 12px; font-size: 1.1rem; font-weight: bold;">삭제하시겠습니까?</h3>
+      <p id="confirm-desc" style="color:var(--text-tertiary); font-size:var(--font-sm); margin-bottom: 20px;">이 작업은 되돌릴 수 없습니다.</p>
+      <div style="display:flex; justify-content:center; gap: 8px;">
+        <button class="btn btn-secondary" id="btn-confirm-cancel" style="flex:1;">취소</button>
+        <button class="btn btn-danger" id="btn-confirm-ok" style="flex:1;">삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
